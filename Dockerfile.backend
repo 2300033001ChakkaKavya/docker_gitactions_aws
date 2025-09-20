@@ -1,0 +1,22 @@
+# -------- Build stage --------
+FROM maven:3.9.6-eclipse-temurin-21 AS builder
+WORKDIR /app
+
+# Install git
+RUN apt-get update && apt-get install -y git
+
+# Clone your frontend repo
+RUN git clone https://github.com/2300033001ChakkaKavya/docker-ecommerce-backend.git .
+# Install deps and build
+RUN mvn clean package -DskipTests
+
+# -------- Run stage --------
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+
+
+# Copy built files from builder
+COPY --from=builder /app/target/*.jar app.jar
+
+EXPOSE 8080
+CMD ["java", "-jar", "app.jar"]
